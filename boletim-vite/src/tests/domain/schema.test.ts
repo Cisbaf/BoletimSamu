@@ -226,16 +226,23 @@ describe("IncidentDateSchema", () => {
   });
 
   it("deve aceitar uma data dentro do limite", () => {
-    const result = IncidentDateSchema.safeParse("2010-01-01");
+    const result = IncidentDateSchema.safeParse("2015-01-01");
 
     expect(result.success).toBe(true);
   });
 
-  it("deve falhar com data anterior a 2010 (ex: data de nascimento)", () => {
+  it("deve falhar com data anterior a 2015 (ex: 31/12/2014)", () => {
+    const result = IncidentDateSchema.safeParse("2014-12-31");
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("Só é possível solicitar ocorrências a partir de 01/01/2015");
+  });
+
+  it("deve falhar com data muito antiga (ex: data de nascimento)", () => {
     const result = IncidentDateSchema.safeParse("1985-04-02");
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe("A data deve ser a partir de 01/01/2010");
+    expect(result.error?.issues[0]?.message).toBe("Só é possível solicitar ocorrências a partir de 01/01/2015");
   });
 
   it("deve falhar com data futura", () => {
