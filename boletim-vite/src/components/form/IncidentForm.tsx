@@ -15,6 +15,8 @@ import {
   CITIES,
   LOCATION_LABELS,
   MIN_INCIDENT_DATE,
+  MIN_INCIDENT_DATE_MESSAGE,
+  isBeforeMinIncidentDate,
   PURPOSE_LABELS,
   PURPOSES,
 } from "../../domain/documentSchemaForm";
@@ -80,6 +82,7 @@ export default function IncidentForm() {
   const location      = watch("incident.attendance_location");
   const purpose       = watch("purpose");
   const applicantType = watch("applicant.applicant_type");
+  const dateBeforeMin = isBeforeMinIncidentDate(watch("incident.date"));
 
   const isPurposeDisabled = (p: string) =>
     applicantType === "PATIENT" && p === "OBITO";
@@ -96,7 +99,7 @@ export default function IncidentForm() {
           <Field.ErrorText>{errors.incident?.patient_name?.message}</Field.ErrorText>
         </Field.Root>
 
-        <Field.Root invalid={!!errors.incident?.date}>
+        <Field.Root invalid={!!errors.incident?.date || dateBeforeMin}>
           <Field.Label {...LABEL_STYLE}>Data da ocorrência *</Field.Label>
           <Input
             type="date"
@@ -104,7 +107,18 @@ export default function IncidentForm() {
             max={todayISODate()}
             {...register("incident.date")}
           />
-          <Field.ErrorText>{errors.incident?.date?.message}</Field.ErrorText>
+          {dateBeforeMin ? (
+            <Text role="alert" fontSize="12px" color="#B45309" fontWeight="600" mt={1}>
+              {MIN_INCIDENT_DATE_MESSAGE}
+            </Text>
+          ) : (
+            <>
+              <Field.HelperText fontSize="12px" color="#6B7280">
+                Disponível para ocorrências a partir de 01/01/2015.
+              </Field.HelperText>
+              <Field.ErrorText>{errors.incident?.date?.message}</Field.ErrorText>
+            </>
+          )}
         </Field.Root>
 
         <Field.Root invalid={!!errors.incident?.time}>

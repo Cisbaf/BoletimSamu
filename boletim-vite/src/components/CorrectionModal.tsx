@@ -30,6 +30,8 @@ import {
   IncidentSchema,
   IncidentDateSchema,
   MIN_INCIDENT_DATE,
+  MIN_INCIDENT_DATE_MESSAGE,
+  isBeforeMinIncidentDate,
 } from "../domain/documentSchemaForm";
 import { todayISODate } from "../utils/dates";
 
@@ -397,8 +399,14 @@ function FieldCard({
               e.currentTarget.style.boxShadow = "none";
             }}
           />
-          {fieldError && (
-            <Text fontSize="11px" color="#DC2626" mt={1} fontWeight="600">{fieldError}</Text>
+          {isBeforeMinIncidentDate(textValue) ? (
+            <Text role="alert" fontSize="11px" color="#B45309" mt={1} fontWeight="600">
+              {MIN_INCIDENT_DATE_MESSAGE}
+            </Text>
+          ) : (
+            fieldError && (
+              <Text fontSize="11px" color="#DC2626" mt={1} fontWeight="600">{fieldError}</Text>
+            )
           )}
         </Box>
       ) : kind === "time" ? (

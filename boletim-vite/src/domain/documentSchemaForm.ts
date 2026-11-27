@@ -135,8 +135,18 @@ export const ApplicantSchema = z
   });
   
 /** Data mais antiga aceita para uma ocorrência.
- *  Evita que a pessoa informe, por engano, a data de nascimento. */
-export const MIN_INCIDENT_DATE = "2010-01-01";
+ *  Ocorrências anteriores estão em uma base antiga que, em geral, já não tem
+ *  os dados. Também evita informar, por engano, a data de nascimento. */
+export const MIN_INCIDENT_DATE = "2015-01-01";
+
+/** Aviso exibido quando a data escolhida é anterior ao limite. */
+export const MIN_INCIDENT_DATE_MESSAGE =
+  "Só é possível solicitar ocorrências a partir de 01/01/2015. Registros anteriores estão em uma base antiga que, em geral, não possui mais os dados.";
+
+/** Indica se uma data "YYYY-MM-DD" completa é anterior ao limite. */
+export function isBeforeMinIncidentDate(value?: string | null): boolean {
+  return !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && value < MIN_INCIDENT_DATE;
+}
 
 /** Valida uma data "YYYY-MM-DD" contra os limites da ocorrência.
  *  A comparação é feita como texto: o formato ISO já é ordenável. */
@@ -144,7 +154,7 @@ export const IncidentDateSchema = z
   .string()
   .nonempty("Preencha uma data")
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida")
-  .refine((value) => value >= MIN_INCIDENT_DATE, "A data deve ser a partir de 01/01/2010")
+  .refine((value) => value >= MIN_INCIDENT_DATE, "Só é possível solicitar ocorrências a partir de 01/01/2015")
   .refine((value) => value <= todayISODate(), "A data não pode ser futura");
 
 export const IncidentSchema = z.object({

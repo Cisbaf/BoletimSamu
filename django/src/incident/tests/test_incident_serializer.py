@@ -111,3 +111,24 @@ class IncidentSerializerTest(TestCase):
 
         serializer = IncidentSerializer(data=data)
         self.assertTrue(serializer.is_valid(), serializer.errors)
+
+    # ----------------------------
+    # ❌ Data anterior a 01/01/2015
+    # ----------------------------
+    def test_date_before_2015_is_rejected(self):
+        data = self.get_valid_data()
+        data["date"] = "2014-12-31"
+
+        serializer = IncidentSerializer(data=data)
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("date", str(serializer.errors))
+
+    # ----------------------------
+    # ✅ Data em 01/01/2015 é aceita
+    # ----------------------------
+    def test_date_on_2015_boundary_is_accepted(self):
+        data = self.get_valid_data()
+        data["date"] = "2015-01-01"
+
+        serializer = IncidentSerializer(data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
